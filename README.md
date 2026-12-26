@@ -2,7 +2,7 @@
 
 <p align="center">
   <img src="assets/hero.svg?v=4" width="100%" alt="KuantumKnight — Local AI and application security">
-  <img src="assets/card_ace.svg?v=8" width="100%" alt="Sarvesh M · I like software that works offline.">
+  <img src="assets/card_ace.svg?v=9" width="100%" alt="Sarvesh M · figuring things out as i go.">
 </p>
 
 <p align="center"><img src="assets/banner_work.svg?v=4" width="100%" alt="Projects"></p>
