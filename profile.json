@@ -43,43 +43,47 @@
   ],
   "stack": [
     {
-      "name": "python",
+      "name": "Python",
       "logo": "python"
     },
     {
-      "name": "typescript",
-      "logo": "typescript"
+      "name": "PyTorch",
+      "logo": "pytorch"
     },
     {
-      "name": "react",
-      "logo": "react"
+      "name": "Ollama",
+      "logo": "ollama"
     },
     {
-      "name": "fastapi",
+      "name": "FastAPI",
       "logo": "fastapi"
     },
     {
-      "name": "mcp",
-      "logo": null
+      "name": "SQLite",
+      "logo": "sqlite"
     },
     {
-      "name": "sqlite",
-      "logo": null
+      "name": "TypeScript",
+      "logo": "typescript"
     },
     {
-      "name": "next.js",
-      "logo": null
+      "name": "React",
+      "logo": "react"
     },
     {
-      "name": "docker",
-      "logo": null
+      "name": "Next.js",
+      "logo": "nextdotjs"
     },
     {
-      "name": "git",
-      "logo": "git"
+      "name": "Three.js",
+      "logo": "threedotjs"
     },
     {
-      "name": "kali linux",
+      "name": "Rust",
+      "logo": "rust"
+    },
+    {
+      "name": "Kali Linux",
       "logo": "kalilinux"
     }
   ],

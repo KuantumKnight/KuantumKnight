@@ -22,7 +22,7 @@
 
 <p align="center"><img src="assets/banner_stack.svg?v=4" width="100%" alt="Tech stack"></p>
 
-<p align="center"><img src="assets/stack.svg?v=5" width="100%" alt="Python, PyTorch, Hugging Face, vLLM, Ollama, FastAPI, TypeScript, React, Git, Kali Linux"></p>
+<p align="center"><img src="assets/stack.svg?v=7" width="100%" alt="Python, PyTorch, Ollama, FastAPI, SQLite, TypeScript, React, Next.js, Three.js, Rust, Kali Linux"></p>
 
 <p align="center"><img src="assets/banner_contact.svg?v=4" width="100%" alt="Contact"></p>
 
