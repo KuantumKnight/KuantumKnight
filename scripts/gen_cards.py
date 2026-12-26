@@ -3,8 +3,7 @@
 import math
 
 from lib import (INK, SILVER, SILVER_DIM, ASH, BLOOD, SERIF, MONO, esc,
-                 font_css, film_defs, film_overlay, write_svg, collect, profile,
-                 reveal)
+                 font_css, film_defs, film_overlay, write_svg, collect, profile)
 from poster_images import POSTERS
 
 W, H = 860, 220
@@ -12,12 +11,57 @@ BAR = 10
 TX = 190                     # text column
 PX = 430                     # poster occupies the right half
 
+# Each reflection follows one piece of the engraving. Coordinates are local
+# to the 430 x 220 print, measured from the hinge or petal base to its tip.
+# (start time, start x/y, end x/y, radius across the direction of travel)
+REFLECTIONS = {
+    "flypoker": (
+        (.20, 203,  75, 155, 203, 36),
+        (.32, 231,  75, 276, 203, 36),
+    ),
+    "bugbouncer": (
+        (2.20, 207,  56, 218, 189, 48),
+        (2.65, 184, 126,  78,  66, 42),
+        (2.78, 244, 126, 349,  66, 42),
+    ),
+    "lotusmcp": (
+        (4.75, 211, 133, 184,  19, 44),
+        (5.03, 220, 120, 281,  33, 42),
+        (5.35, 198, 135, 107, 106, 34),
+        (5.53, 231, 142, 336,  93, 38),
+        (5.80, 228, 145, 341, 161, 23),
+    ),
+}
+
+
+def reflections(key):
+    # Only the light moves. Resampling the one-bit artwork would make the
+    # individual dots jump between pixels, especially on smaller screens.
+    out = []
+    for delay, x, y, end_x, end_y, width in REFLECTIONS.get(key, ()):
+        dx, dy = end_x - x, end_y - y
+        angle = math.degrees(math.atan2(dy, dx))
+        out.append(f'''<g transform="translate({x} {y}) rotate({angle:.2f})">
+        <ellipse class="reflection" rx="47" ry="{width}" opacity="0"
+                 style="--distance:{math.hypot(dx, dy):.2f}px;animation-delay:{delay}s"/>
+      </g>''')
+    return "\n      ".join(out)
+
 
 def backdrop(key):
-    """the dithered poster, tinted silver, fading in from the text side."""
+    """Keep the silver print and use its dots as a mask for the reflections."""
     w, h, b64 = POSTERS[key]
-    cx, cy = PX + w / 2, H / 2
     return f'''<defs>
+    <image id="print" width="{w}" height="{h}" style="image-rendering:pixelated"
+           href="data:image/png;base64,{b64}"/>
+    <mask id="ink" maskUnits="userSpaceOnUse" x="0" y="0" width="{w}" height="{h}">
+      <use href="#print"/>
+    </mask>
+    <radialGradient id="silver">
+      <stop stop-color="#fffcf5"/>
+      <stop offset=".38" stop-color="#fffaf2" stop-opacity=".66"/>
+      <stop offset="1" stop-color="{SILVER}" stop-opacity="0"/>
+    </radialGradient>
     <filter id="tint" color-interpolation-filters="sRGB">
       <feColorMatrix values="0 0 0 0 0.847  0 0 0 0 0.835  0 0 0 0 0.808  0.3 0.3 0.3 0 0"/>
     </filter>
@@ -28,14 +72,13 @@ def backdrop(key):
       <rect width="{W}" height="{H}" fill="url(#fadeg)"/>
     </mask>
   </defs>
-  <g mask="url(#fade)" opacity="0">
-    <animate attributeName="opacity" from="0" to="0.62" dur="2.4s" begin="0.2s" fill="freeze"/>
-    <g transform="translate({cx} {cy})"><g>
-      <animateTransform attributeName="transform" type="scale"
-        values="1.04;1" dur="6s" begin="0.2s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.2 0.6 0.3 1"/>
-      <image x="{-w / 2}" y="{-h / 2}" width="{w}" height="{h}" filter="url(#tint)"
-             style="image-rendering:pixelated" href="data:image/png;base64,{b64}"/>
-    </g></g>
+  <g mask="url(#fade)">
+    <g transform="translate({PX} 0)">
+      <use href="#print" filter="url(#tint)" opacity=".62"/>
+      <g mask="url(#ink)" fill="url(#silver)">
+        {reflections(key)}
+      </g>
+    </g>
   </g>'''
 
 
@@ -49,27 +92,11 @@ def _star(cx, cy, r):
 
 
 def star_count(x, stars):
-    """a red star and the star count, counting up once beside the name.
-    the last frame is visible by default so a renderer that ignores
-    animation still shows the real number."""
-    n, t0, dur = 12, 1.0, 1.4
-    frames = []
-    for k in range(1, n + 1):
-        on = t0 + dur * (k - 1) / n
-        off = t0 + dur * k / n
-        last = k == n
-        anim = (f'<set attributeName="visibility" to="hidden" begin="0s"/>'
-                f'<set attributeName="visibility" to="visible" begin="{on:.3f}s"/>')
-        if not last:
-            anim += f'<set attributeName="visibility" to="hidden" begin="{off:.3f}s"/>'
-        frames.append(
-            f'<text x="{x + 16}" y="94" font-family="{SERIF}" font-size="28" fill="{SILVER}" '
-            f'visibility="{"visible" if last else "hidden"}">{anim}{round(stars * k / n)}</text>')
     digits = len(str(stars))
     return (f'<path d="{_star(x + 5, 84, 6)}" fill="{BLOOD}"/>'
-            + "".join(frames)
-            + f'<text x="{x + 20 + digits * 14}" y="94" font-family="{MONO}" font-size="10" '
-              f'letter-spacing="1.5" fill="{ASH}">STARS</text>')
+            f'<text x="{x + 16}" y="94" font-family="{SERIF}" font-size="28" fill="{SILVER}">{stars}</text>'
+            f'<text x="{x + 20 + digits * 14}" y="94" font-family="{MONO}" font-size="10" '
+            f'letter-spacing="1.5" fill="{ASH}">STARS</text>')
 
 
 def card(idx, p, stars=None):
@@ -93,13 +120,21 @@ def card(idx, p, stars=None):
       #brief {{font-size:28px}}
       #tools {{font-size:18px}}
     }}
+    @media (prefers-reduced-motion: no-preference) {{
+      .reflection {{animation: catch 10s cubic-bezier(.3,0,.4,1) infinite}}
+    }}
+    @keyframes catch {{
+      0% {{transform:translateX(0);opacity:0}}
+      7%,14% {{opacity:.48}}
+      23%,100% {{transform:translateX(var(--distance));opacity:0}}
+    }}
   </style>
   <rect width="{W}" height="{H}" fill="{INK}"/>
   {backdrop(p["id"])}
-  {reveal(0.2, numeral, dur=2.0)}
-  {reveal(0.5, head)}
-  {reveal(0.9, body)}
-  {reveal(1.3, foot)}
+  {numeral}
+  {head}
+  {body}
+  {foot}
   {film_overlay(W, H, bars=BAR, vignette=False)}
 </svg>
 '''

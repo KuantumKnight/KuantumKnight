@@ -8,9 +8,9 @@
 <p align="center"><img src="assets/banner_work.svg?v=4" width="100%" alt="Projects"></p>
 
 <p align="center">
-  <a href="https://github.com/KuantumKnight/flypoker"><img src="assets/card_flypoker.svg?v=4" width="100%" alt="Fly Poker — 3D replays with six fruit-fly avatars."></a>
-  <a href="https://github.com/KuantumKnight/bugbouncer"><img src="assets/card_bugbouncer.svg?v=4" width="100%" alt="BugBouncer — A bug tracker with local browser storage."></a>
-  <a href="https://github.com/KuantumKnight/lotusMCP"><img src="assets/card_lotusmcp.svg?v=4" width="100%" alt="LotusMCP — An MCP server for security lab logs."></a>
+  <a href="https://github.com/KuantumKnight/flypoker"><img src="assets/card_flypoker.svg?v=5" width="100%" alt="Fly Poker — 3D replays with six fruit-fly avatars."></a>
+  <a href="https://github.com/KuantumKnight/bugbouncer"><img src="assets/card_bugbouncer.svg?v=5" width="100%" alt="BugBouncer — A bug tracker with local browser storage."></a>
+  <a href="https://github.com/KuantumKnight/lotusMCP"><img src="assets/card_lotusmcp.svg?v=5" width="100%" alt="LotusMCP — An MCP server for security lab logs."></a>
 </p>
 
 <p align="center"><img src="assets/banner_telemetry.svg?v=4" width="100%" alt="Activity"></p>
