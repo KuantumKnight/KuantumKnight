@@ -1,7 +1,7 @@
 <!-- Edit the cards in profile.json and regenerate with python scripts/build.py. -->
 
 <p align="center">
-  <img src="assets/hero.svg?v=4" width="100%" alt="KuantumKnight — Local AI and application security">
+  <img src="assets/hero.svg?v=5" width="100%" alt="KuantumKnight — AI · Systems · Security">
   <img src="assets/card_ace.svg?v=9" width="100%" alt="Sarvesh M · figuring things out as i go.">
 </p>
 
