@@ -1,6 +1,6 @@
-"""A single row of matte silver logos with a soft reflection."""
+"""Matte silver logos with a slow, continuous shift in light."""
 
-from lib import (INK, SERIF, SILVER, SILVER_DIM, esc, film_defs,
+from lib import (INK, SERIF, SILVER, esc, film_defs,
                  film_overlay, font_css, profile, write_svg)
 from logos import LOGOS
 
@@ -28,6 +28,8 @@ def build():
         labels.append(f'<text x="{x:g}" y="85">{esc(item["name"])}</text>')
     names = ", ".join(esc(item["name"]) for item in stack)
 
+    # Translate the light by exactly one gradient period per loop. The grain,
+    # outlines and captions stay fixed, including at the loop boundary.
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Tech stack — {names}">
   <defs>
     {film_defs(W, H, seed=43)}
@@ -41,11 +43,18 @@ def build():
       <feTurbulence type="fractalNoise" baseFrequency=".64" numOctaves="2" seed="17"/>
       <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .23 0 0 0 -.06"/>
     </filter>
-    <linearGradient id="reflection">
-      <stop stop-color="{SILVER}" stop-opacity="0"/>
-      <stop offset=".28" stop-color="{SILVER_DIM}" stop-opacity=".14"/>
-      <stop offset=".6" stop-color="#fffef8" stop-opacity=".72"/>
-      <stop offset="1" stop-color="#fffef8" stop-opacity="0"/>
+    <linearGradient id="reflection" gradientUnits="userSpaceOnUse" x2="{W}" spreadMethod="repeat">
+      <stop stop-color="{INK}" stop-opacity=".06"/>
+      <stop offset=".12" stop-color="{INK}" stop-opacity="0"/>
+      <stop offset=".19" stop-color="#fffef8" stop-opacity=".18"/>
+      <stop offset=".245" stop-color="#fffef8" stop-opacity=".62"/>
+      <stop offset=".31" stop-color="#fffef8" stop-opacity=".24"/>
+      <stop offset=".43" stop-color="#fffef8" stop-opacity="0"/>
+      <stop offset=".54" stop-color="{INK}" stop-opacity=".08"/>
+      <stop offset=".66" stop-color="{INK}" stop-opacity="0"/>
+      <stop offset=".79" stop-color="#fffef8" stop-opacity=".42"/>
+      <stop offset=".94" stop-color="#fffef8" stop-opacity="0"/>
+      <stop offset="1" stop-color="{INK}" stop-opacity=".06"/>
     </linearGradient>
   </defs>
   {font_css(serif=True, mono=())}
@@ -54,18 +63,20 @@ def build():
       #labels {{font-size:18px;fill:{SILVER}}}
     }}
     @media (prefers-reduced-motion: no-preference) {{
-      #light {{animation: pass 10s infinite}}
+      #light {{animation: drift 10s linear infinite}}
     }}
-    @keyframes pass {{
-      0%,72% {{transform:translateX(-210px) skewX(-24deg);animation-timing-function:cubic-bezier(.28,.1,.72,.9)}}
-      100% {{transform:translateX(900px) skewX(-24deg)}}
+    @keyframes drift {{
+      from {{transform:translateX(0)}}
+      to {{transform:translateX({W}px)}}
     }}
   </style>
   <rect width="{W}" height="{H}" fill="{INK}"/>
   <g clip-path="url(#marks)">
     <rect width="{W}" height="{H}" fill="url(#metal)"/>
     <rect width="{W}" height="66" filter="url(#matte)"/>
-    <rect id="light" width="206" height="{H}" fill="url(#reflection)" transform="translate(-210 0)"/>
+    <g transform="skewX(-28)">
+      <rect id="light" x="{-W}" width="{3 * W}" height="66" fill="url(#reflection)"/>
+    </g>
   </g>
   <g id="labels" text-anchor="middle" font-family="{SERIF}" font-size="17" fill="#b8b4ab">{''.join(labels)}</g>
   {film_overlay(W, H, vignette=False)}
