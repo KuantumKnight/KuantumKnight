@@ -26,8 +26,12 @@
 
 <p align="center"><img src="assets/banner_contact.svg?v=4" width="100%" alt="Contact"></p>
 
+<p align="center"><img src="assets/credits.svg?v=2" width="100%" alt="end credits: written and directed by Sarvesh M"></p>
+
 <p align="center">
-  <a href="mailto:sarveshmknight@gmail.com">Email</a> ·
-  <a href="https://www.linkedin.com/in/s4rv3sh-m">LinkedIn</a> ·
-  <a href="https://github.com/KuantumKnight">GitHub</a>
+  <a href="mailto:sarveshmknight@gmail.com">sarveshmknight@gmail.com</a>
+  &nbsp;·&nbsp;
+  <a href="https://www.linkedin.com/in/s4rv3sh-m">linkedin</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/KuantumKnight">github</a>
 </p>
