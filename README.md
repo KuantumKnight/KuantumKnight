@@ -2,13 +2,13 @@
 
 <p align="center">
   <img src="assets/hero.svg?v=4" width="100%" alt="KuantumKnight — Local AI and application security">
-  <img src="assets/card_ace.svg?v=7" width="100%" alt="Sarvesh M · Founder of Kn1ghts">
+  <img src="assets/card_ace.svg?v=8" width="100%" alt="Sarvesh M · I like software that works offline.">
 </p>
 
 <p align="center"><img src="assets/banner_work.svg?v=4" width="100%" alt="Projects"></p>
 
 <p align="center">
-  <a href="https://github.com/KuantumKnight/flypoker"><img src="assets/card_flypoker.svg?v=5" width="100%" alt="Fly Poker — 3D replays with six fruit-fly avatars."></a>
+  <a href="https://github.com/KuantumKnight/flypoker"><img src="assets/card_flypoker.svg?v=6" width="100%" alt="Fly Poker — Six fruit fly brain models at a poker table."></a>
   <a href="https://github.com/KuantumKnight/bugbouncer"><img src="assets/card_bugbouncer.svg?v=5" width="100%" alt="BugBouncer — A bug tracker with local browser storage."></a>
   <a href="https://github.com/KuantumKnight/lotusMCP"><img src="assets/card_lotusmcp.svg?v=5" width="100%" alt="LotusMCP — An MCP server for security lab logs."></a>
 </p>

@@ -3,14 +3,14 @@
     "name": "Sarvesh M",
     "handle": "KuantumKnight",
     "tagline": "Local AI · Application security",
-    "bio": "Founder of Kn1ghts"
+    "bio": "I like software that works offline."
   },
   "projects": [
     {
       "id": "flypoker",
       "name": "Fly Poker",
       "repo": "KuantumKnight/flypoker",
-      "brief": "3D replays with six fruit-fly avatars.",
+      "brief": "Six fruit fly brain models at a poker table.",
       "chips": [
         "three.js",
         "python",
