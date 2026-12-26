@@ -2,7 +2,7 @@
 
 <p align="center">
   <img src="assets/hero.svg?v=4" width="100%" alt="KuantumKnight — Local AI and application security">
-  <img src="assets/card_ace.svg?v=4" width="100%" alt="Sarvesh M · Founder of Kn1ghts">
+  <img src="assets/card_ace.svg?v=7" width="100%" alt="Sarvesh M · Founder of Kn1ghts">
 </p>
 
 <p align="center"><img src="assets/banner_work.svg?v=4" width="100%" alt="Projects"></p>
