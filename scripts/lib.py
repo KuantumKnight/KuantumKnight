@@ -43,7 +43,7 @@ _PROFILE = os.path.join(os.path.dirname(__file__), "..", "profile.json")
 
 
 def profile():
-    """hand-written copy: identity, projects, notes, stack, contact."""
+    """hand-written copy: identity, projects, stack, contact."""
     with open(_PROFILE, encoding="utf-8") as f:
         return json.load(f)
 

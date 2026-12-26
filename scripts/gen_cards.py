@@ -1,12 +1,4 @@
-"""
-card_*.svg — one frame per featured project.
-
-a thin letterboxed still: a large dim serif numeral, the name, a one-line
-brief, a sentence of detail, and the stack set as plain text. the right half
-carries the project's engraved poster as a 1-bit dither (keyed by project id
-in scripts/poster_images.py), fading into the ink behind the text. copy comes from profile.json. each card is wrapped in a link in the
-README, so the whole frame is clickable.
-"""
+"""Linked project cards with a numbered title, a brief description and a print."""
 
 import math
 
@@ -18,22 +10,6 @@ from poster_images import POSTERS
 W, H = 860, 220
 BAR = 10
 TX = 190                     # text column
-
-
-def wrap(text, n=62, maxlines=2):
-    words, lines, cur = text.split(), [], ""
-    for w in words:
-        if cur and len(cur) + len(w) + 1 > n:
-            lines.append(cur)
-            cur = w
-        else:
-            cur = f"{cur} {w}".strip()
-    lines.append(cur)
-    return lines[:maxlines]
-
-
-# -------------------------------------------------------- backdrop ----
-
 PX = 430                     # poster occupies the right half
 
 
@@ -98,28 +74,26 @@ def star_count(x, stars):
 
 def card(idx, p, stars=None):
     num = f"{idx + 1:02d}"
-    tags = list(p["chips"])
-    detail = "".join(
-        f'<text x="{TX}" y="{156 + i * 17}" font-family="{MONO}" font-size="11.5" '
-        f'fill="{SILVER_DIM}">{esc(ln)}</text>'
-        for i, ln in enumerate(wrap(p["detail"])))
-
     numeral = (f'<text x="36" y="138" font-family="{SERIF}" font-size="118" '
                f'fill="#2a2926">{num}</text>')
-    head = (f'<text x="{TX}" y="50" font-family="{MONO}" font-size="9.5" '
-            f'letter-spacing="1" fill="{ASH}">{esc(p["repo"])}</text>'
-            f'<text x="{TX - 2}" y="94" font-family="{SERIF}" font-size="40" '
+    head = (f'<text x="{TX - 2}" y="94" font-family="{SERIF}" font-size="44" '
             f'fill="{SILVER}">{esc(p["name"])}</text>')
     if stars:
-        head += star_count(TX + len(p["name"]) * 0.43 * 40 + 18, stars)
-    body = (f'<text x="{TX}" y="128" font-family="{SERIF}" font-size="20" '
-            f'fill="{SILVER}">{esc(p["brief"])}</text>{detail}')
-    foot = (f'<text x="{TX}" y="{H - 22}" font-family="{MONO}" font-size="11" '
-            f'letter-spacing="0.5" fill="{ASH}">{esc("  ·  ".join(tags))}</text>')
+        head += star_count(TX + len(p["name"]) * 0.43 * 44 + 18, stars)
+    body = (f'<text id="brief" x="{TX}" y="130" font-family="{SERIF}" font-size="22" '
+            f'fill="{SILVER}">{esc(p["brief"])}</text>')
+    foot = (f'<text id="tools" x="{TX}" y="165" font-family="{MONO}" font-size="13" '
+            f'letter-spacing="0.5" fill="{SILVER_DIM}">{esc(" · ".join(p["chips"]))}</text>')
 
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{esc(p["name"])}: {esc(p["brief"])}">
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{esc(p["name"])} — {esc(p["brief"])}">
   <defs>{film_defs(W, H, seed=20 + idx)}</defs>
   {font_css(serif=True)}
+  <style>
+    @media (max-width: 600px) {{
+      #brief {{font-size:28px}}
+      #tools {{font-size:18px}}
+    }}
+  </style>
   <rect width="{W}" height="{H}" fill="{INK}"/>
   {backdrop(p["id"])}
   {reveal(0.2, numeral, dur=2.0)}

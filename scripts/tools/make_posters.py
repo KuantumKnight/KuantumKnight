@@ -32,6 +32,8 @@ OUT_W, OUT_H = 430, 220
 #                than a solid white mass
 #   gamma        bends the mid-tones; higher keeps the shadows sparse
 POSTERS = {
+    "flypoker": dict(file="poster-fly.webp", mode="dark", cy=0.47,
+                     fit=True, zoom=1.37, floor=40, gain=0.8, gamma=1.0),
     "lotusmcp": dict(file="poster-lotus2.jpg", mode="light", cy=0.42,
                      fit=True, zoom=2.05, floor=70, gain=0.56, gamma=1.4),
     "bugbouncer": dict(file="poster-beetle.jpg", mode="light", cy=0.50,

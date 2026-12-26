@@ -18,7 +18,8 @@ def trunc(s, n):
 
 def build():
     d = collect()
-    events = d["events"][:6]
+    events = [e for e in d["events"]
+              if "writeup" not in f"{e['name']} {e.get('desc', '')}".lower()][:6]
     if not events:
         events = [{"name": "KuantumKnight", "date": d["generated_date"],
                    "desc": "the readme"}]

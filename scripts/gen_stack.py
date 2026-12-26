@@ -1,18 +1,11 @@
-"""
-stack.svg — the kit, laid out.
+"""Single row of silver tool marks, revealed from left to right."""
 
-each tool is a flat silver mark on ink, numbered and captioned like an
-equipment layout shot, set in a single row and brought up left to right.
-logos are baked vector paths (see scripts/logos.py) recoloured to silver —
-no runtime network, no third-party widgets.
-"""
-
-from lib import (INK, HAIRLINE, SILVER, ASH, MONO, font_css, film_defs,
-                 film_overlay, write_svg, reveal, panel_head)
+from lib import (INK, SILVER, SILVER_DIM, MONO, font_css, film_defs,
+                 film_overlay, write_svg, reveal)
 from logos import LOGOS
 
-W, H = 860, 190
-ICON = 28
+W, H = 860, 108
+ICON = 32
 
 # ordered as the stack flows: language → ml → models → serving → local
 # runtime → backend → frontend → tooling → security
@@ -26,14 +19,11 @@ TECHS = [
 
 def item(i, cx, name, slug):
     s = ICON / 24.0
-    top = 80
-    body = (f'<text x="{cx}" y="{top - 12}" text-anchor="middle" font-family="{MONO}" '
-            f'font-size="8.5" fill="{ASH}">{i + 1:02d}</text>'
-            f'<g transform="translate({cx - ICON / 2:.1f},{top}) scale({s:.4f})">'
+    top = 22
+    body = (f'<g transform="translate({cx - ICON / 2:.1f},{top}) scale({s:.4f})">'
             f'<path d="{LOGOS[slug]}" fill="{SILVER}"/></g>'
-            f'<rect x="{cx - 14}" y="{top + ICON + 14}" width="28" height="1" fill="{HAIRLINE}"/>'
-            f'<text x="{cx}" y="{top + ICON + 34}" text-anchor="middle" font-family="{MONO}" '
-            f'font-size="10.5" fill="{ASH}">{name}</text>')
+            f'<text x="{cx}" y="{top + ICON + 25}" text-anchor="middle" font-family="{MONO}" '
+            f'font-size="11" fill="{SILVER_DIM}">{name}</text>')
     return reveal(0.3 + i * 0.12, body, dur=0.8)
 
 
@@ -47,7 +37,6 @@ def build():
   <defs>{film_defs(W, H, seed=43)}</defs>
   {font_css()}
   <rect width="{W}" height="{H}" fill="{INK}"/>
-  {panel_head(W, "kit", f"{len(TECHS)} tools")}
   {items}
   {film_overlay(W, H, vignette=False)}
 </svg>

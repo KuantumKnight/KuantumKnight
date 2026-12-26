@@ -14,7 +14,6 @@ import gen_stack
 import gen_cards
 import gen_sections
 import gen_ace
-import gen_notes
 
 
 def main():
@@ -23,8 +22,7 @@ def main():
                       ("ops", gen_ops), ("contrib", gen_contrib),
                       ("stack", gen_stack), ("cards", gen_cards),
                       ("sections", gen_sections),
-                      ("ace", gen_ace),
-                      ("notes", gen_notes)]:
+                      ("ace", gen_ace)]:
         try:
             mod.build()
         except Exception as e:  # noqa: BLE001 — never let one panel sink the build

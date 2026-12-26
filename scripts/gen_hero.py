@@ -1,20 +1,13 @@
-"""
-hero.svg — the cold open.
-
-a letterboxed frame: a raymarched ascii spade turns slowly on the left while
-the title card exposes on the right, one line at a time. the spade loops (it
-is the only thing that moves after the first few seconds); everything else
-fades in once and holds.
-"""
+"""Animated ASCII spade and profile handle."""
 
 import re
 
-from lib import (INK, SILVER, SILVER_DIM, ASH, BLOOD, SERIF, MONO,
+from lib import (INK, SILVER, SILVER_DIM, BLOOD, SERIF, MONO,
                  esc, font_css, film_defs, film_overlay, write_svg, profile, reveal)
-from gen_ascii import frames, COLS, ROWS
+from gen_ascii import frames, ROWS
 
-W, H = 860, 360
-BAR = 34                      # letterbox bar height
+W, H = 860, 300
+BAR = 10                      # letterbox bar height
 FS, LH, CW = 10, 11, 6.0      # ascii font size / line height / glyph width
 TURN = 7.5                    # seconds per full rotation
 
@@ -57,31 +50,25 @@ def spade():
 def build():
     me = profile()["identity"]
     X = 440
-    title = [
-        reveal(1.4, f'<text x="{X}" y="118" font-family="{MONO}" font-size="10" '
-                    f'letter-spacing="4" fill="{ASH}">A KUANTUMKNIGHT PICTURE</text>'),
-        reveal(2.1, f'<text x="{X-3}" y="186" font-family="{SERIF}" font-size="62" '
-                    f'fill="{SILVER}">{esc(me["handle"])}</text>', dur=2.0),
-        reveal(3.0, f'<text x="{X}" y="222" font-family="{SERIF}" font-style="italic" '
-                    f'font-size="22" fill="{SILVER_DIM}">{esc(me["name"].lower())}</text>'),
-        reveal(3.8, f'<rect x="{X}" y="246" width="6" height="6" fill="{BLOOD}"/>'
-                    f'<text x="{X+16}" y="253" font-family="{MONO}" font-size="12" '
-                    f'fill="{SILVER_DIM}">{esc(me["tagline"])}</text>'),
-        reveal(4.4, f'<text x="{X+16}" y="273" font-family="{MONO}" font-size="11" '
-                    f'fill="{ASH}">{esc(me["role"].lower())}</text>'),
-    ]
-    subs = reveal(0.6, f'<text x="{W/2}" y="{H-13}" text-anchor="middle" '
-                       f'font-family="{MONO}" font-size="9" letter-spacing="3" '
-                       f'fill="{ASH}">SC. 00 — COLD OPEN</text>')
+    title = reveal(.25, f'<text x="{X-3}" y="151" font-family="{SERIF}" font-size="62" '
+                        f'fill="{SILVER}">{esc(me["handle"])}</text>')
+    tagline = reveal(.55, f'<rect x="{X}" y="180" width="6" height="6" fill="{BLOOD}"/>'
+                          f'<text id="focus" x="{X+17}" y="190" font-family="{MONO}" font-size="17" '
+                          f'fill="{SILVER_DIM}">{esc(me["tagline"])}</text>')
 
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{esc(me["handle"])} — a rotating ascii spade beside the title: {esc(me["tagline"])}">
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{esc(me["handle"])} — {esc(me["tagline"])}">
   <defs>{film_defs(W, H, seed=3)}</defs>
-  {font_css(serif=True, italic=True)}
+  {font_css(serif=True)}
+  <style>
+    @media (max-width: 600px) {{
+      #focus {{font-family:{SERIF};font-size:29px;fill:{SILVER}}}
+    }}
+  </style>
   <rect width="{W}" height="{H}" fill="{INK}"/>
   {spade()}
-  {"".join(title)}
+  {title}
+  {tagline}
   {film_overlay(W, H, bars=BAR)}
-  {subs}
 </svg>
 '''
     write_svg("assets/hero.svg", svg)

@@ -1,10 +1,8 @@
 """
 contrib.svg — the year, scanned.
 
-a github-style calendar (months across, mon/wed/fri down the side). active
-days rest at a faint shade; a silver scan line sweeps left to right and each
-day flares to its true intensity as the line passes, then settles back.
-loops. today is the one red cell, and never moves.
+A continuous silver sweep crosses the calendar. A luminance mask limits
+the trailing light to active days. Today stays red above the scan.
 """
 
 from datetime import datetime, timedelta
@@ -17,9 +15,6 @@ W = 860
 GX, GY = 76, 92          # grid origin (room for header, weekday + month labels)
 COLS = 53
 P = 8.0                  # full scan cycle (s)
-SWEEP = 0.85             # fraction of the cycle the line takes to cross
-DECAY = 0.46             # fraction of the cycle a flared day takes to settle
-REST = 0.35              # resting opacity of an active day between passes
 H = 236
 
 
@@ -63,36 +58,35 @@ def _grid(cal):
 def build():
     d = collect()
     cells, months = _grid(d["calendar"])
-    maxj = max((c[0] for c in cells), default=COLS - 1) or 1
+    last = max((col for col, _, _ in cells), default=COLS - 1)
     today = max(cells, key=lambda c: (c[0], c[1])) if cells else None
+    grid_w, grid_h = last * STRIDE + CELL, 7 * STRIDE - GAP
 
-    base, dev = [], []
+    empty, active, marker = [], [], ""
     for cell in cells:
         col, row, lvl = cell
         x, y = GX + col * STRIDE, GY + row * STRIDE
-        base.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" '
-                    f'rx="1.5" fill="{RAMP[0]}"/>')
+        rect = f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" rx="1.5"'
         if cell == today:
-            dev.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" '
-                       f'rx="1.5" fill="{BLOOD}"/>')
+            marker = f'{rect} fill="{BLOOD}"/>'
         elif lvl:
-            begin = round((col / maxj) * SWEEP * P, 3)
-            dev.append(
-                f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" rx="1.5" '
-                f'fill="{RAMP[min(lvl, 4)]}" opacity="{REST}"><animate attributeName="opacity" '
-                f'values="{REST};1;{REST};{REST}" keyTimes="0;0.03;{DECAY};1" dur="{P}s" '
-                f'begin="{begin}s" repeatCount="indefinite"/></rect>')
+            active.append(f'{rect} fill="{RAMP[min(lvl, 4)]}"/>')
+        else:
+            empty.append(f'{rect} fill="{RAMP[0]}"/>')
 
-    grid_w, grid_h = maxj * STRIDE + CELL, 7 * STRIDE - GAP
-    beam = f'''<g clip-path="url(#gclip)">
-    <g>
-      <animateTransform attributeName="transform" type="translate"
-        values="0 0;{maxj * STRIDE} 0;{maxj * STRIDE} 0" keyTimes="0;{SWEEP};1" dur="{P}s" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;{SWEEP};{SWEEP + 0.01};1" dur="{P}s" repeatCount="indefinite"/>
-      <rect x="{GX - 22}" y="{GY - 4}" width="28" height="{grid_h + 8}" fill="url(#beam)"/>
-      <line x1="{GX + CELL / 2:.1f}" y1="{GY - 4}" x2="{GX + CELL / 2:.1f}" y2="{GY + grid_h + 4}" stroke="{SILVER}" stroke-width="1" opacity="0.8"/>
-    </g>
-  </g>'''
+    # Tile a single beam on either side of the grid. At the loop boundary
+    # the adjacent copies line up exactly, including the fading tail.
+    def track(layer):
+        return "".join(f'<use href="#{layer}" x="{x}"/>' for x in (-grid_w, 0, grid_w))
+
+    motion = f"""<style>
+      .sweep {{ display:none }}
+      @media (prefers-reduced-motion: no-preference) {{
+        #rest {{ opacity:.78 }}
+        .sweep {{ display:inline; animation:scan {P}s linear infinite }}
+      }}
+      @keyframes scan {{ to {{ transform:translateX({grid_w}px) }} }}
+    </style>"""
 
     # a partial first month leaves two labels nearly on top of each other
     spaced = []
@@ -120,20 +114,46 @@ def build():
 
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="contribution calendar: {d['contrib_total']} active days in the past year">
   <defs>{film_defs(W, H, seed=41)}
-    <linearGradient id="beam" x1="0" x2="1">
-      <stop offset="0" stop-color="{SILVER}" stop-opacity="0"/>
-      <stop offset="1" stop-color="{SILVER}" stop-opacity="0.16"/>
+    <linearGradient id="trail">
+      <stop stop-color="{SILVER}" stop-opacity="0"/>
+      <stop offset=".27" stop-color="{SILVER}" stop-opacity=".13"/>
+      <stop offset=".6" stop-color="{SILVER}" stop-opacity=".53"/>
+      <stop offset=".88" stop-color="white"/>
+      <stop offset=".93" stop-color="{SILVER}" stop-opacity=".72"/>
+      <stop offset="1" stop-color="{SILVER}" stop-opacity="0"/>
     </linearGradient>
-    <clipPath id="gclip"><rect x="{GX - 4}" y="{GY - 4}" width="{grid_w + 8}" height="{grid_h + 8}"/></clipPath>
+    <linearGradient id="glow">
+      <stop stop-color="{SILVER}" stop-opacity="0"/>
+      <stop offset=".54" stop-color="{SILVER}" stop-opacity=".07"/>
+      <stop offset=".73" stop-color="{SILVER}" stop-opacity=".22"/>
+      <stop offset=".8" stop-color="{SILVER}" stop-opacity=".36"/>
+      <stop offset=".88" stop-color="{SILVER}" stop-opacity=".08"/>
+      <stop offset="1" stop-color="{SILVER}" stop-opacity="0"/>
+    </linearGradient>
+    <g id="beam" transform="translate({GX} {GY})">
+      <rect x="-176" width="200" height="{grid_h}" fill="url(#trail)"/>
+    </g>
+    <g id="head" transform="translate({GX} {GY})">
+      <rect x="-48" width="60" height="{grid_h}" fill="url(#glow)"/>
+      <rect x="-1" y="-3" width="2" height="{grid_h + 6}" rx="1" fill="{SILVER}" opacity=".92"/>
+    </g>
+    <g id="days">{"".join(active)}</g>
+    <mask id="intensity" maskUnits="userSpaceOnUse" x="{GX}" y="{GY}" width="{grid_w}" height="{grid_h}">
+      <use href="#days" style="filter:brightness(2)"/>
+    </mask>
+    <clipPath id="grid"><rect x="{GX}" y="{GY - 3}" width="{grid_w}" height="{grid_h + 6}"/></clipPath>
   </defs>
   {font_css()}
+  {motion}
   <rect width="{W}" height="{H}" fill="{INK}"/>
   {panel_head(W, "the year", f"{d['contrib_total']} active days")}
   {mlabels}
   {wlabels}
-  <g>{"".join(base)}</g>
-  <g>{"".join(dev)}</g>
-  {beam}
+  <g>{"".join(empty)}</g>
+  <g id="rest"><use href="#days"/></g>
+  <g mask="url(#intensity)"><g class="sweep">{track("beam")}</g></g>
+  <g clip-path="url(#grid)"><g class="sweep">{track("head")}</g></g>
+  {marker}
   {legend}
   {film_overlay(W, H, vignette=False)}
 </svg>
