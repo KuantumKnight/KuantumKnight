@@ -88,18 +88,11 @@ def _scrape_contributions():
         return None
 
     cells = []
-    # modern github markup: <td ... data-date="2026-06-15" data-level="3">
-    # tolerate attribute order with two passes.
-    for m in re.finditer(r'data-date="(\d{4}-\d{2}-\d{2})"[^>]*', html):
-        chunk = m.group(0)
-        date = m.group(1)
-        lvl = re.search(r'data-level="(\d)"', chunk)
-        level = int(lvl.group(1)) if lvl else 0
-        cells.append({"date": date, "level": level})
-    # some markup puts data-level before data-date; second pass if empty
-    if not cells:
-        for m in re.finditer(r'data-level="(\d)"[^>]*data-date="(\d{4}-\d{2}-\d{2})"', html):
-            cells.append({"date": m.group(2), "level": int(m.group(1))})
+    for tag in re.findall(r'<[^>]*\bdata-date="[^>]*>', html):
+        date = re.search(r'data-date="(\d{4}-\d{2}-\d{2})"', tag)
+        level = re.search(r'data-level="([0-4])"', tag)
+        if date and level:
+            cells.append({"date": date[1], "level": int(level[1])})
     return cells or None
 
 
@@ -150,6 +143,8 @@ def collect():
         d["following"] = user.get("following", d["following"])
         d["repos"] = user.get("public_repos", d["repos"])
 
+    bytes_by_lang = {}
+    languages_ok = True
     repos = _api(f"/users/{LOGIN}/repos?per_page=100&sort=pushed")
     if isinstance(repos, list) and repos:
         own = [r for r in repos if not r.get("fork")]
@@ -165,11 +160,10 @@ def collect():
                 )
 
         # language breakdown by actual code bytes
-        bytes_by_lang = {}
-
         for r in own[:25]:
             ld = _api(f"/repos/{LOGIN}/{r['name']}/languages")
-
+            if ld is None:
+                languages_ok = False
             if isinstance(ld, dict):
                 for k, v in ld.items():
                     bytes_by_lang[k] = bytes_by_lang.get(k, 0) + v
@@ -213,7 +207,7 @@ def collect():
         feed = []
         seen = set()
 
-        events = _api(f"/users/{LOGIN}/events?per_page=100")
+        events = _api(f"/users/{LOGIN}/events/public?per_page=100")
 
         if isinstance(events, list):
             for e in events:
@@ -290,7 +284,9 @@ def collect():
         d["events"] = feed
 
     # contributions (scraped, no token)
-    cal = _scrape_contributions() or _synthetic_calendar()
+    cal = _scrape_contributions()
+    d["complete"] = bool(user and cal and len(cal) >= 365 and languages_ok and bytes_by_lang)
+    cal = cal or _synthetic_calendar()
 
     d["calendar"] = cal
     d["contrib_total"] = sum(
